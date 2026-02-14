@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>El Poema Fragmentado</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <h1>El Poema Fragmentado</h1>
+      <p>La desaparición de Aurelio Dávila</p>
+    </header>
+
+    <main class="main">
+      <section class="panel story">
+        <h2 id="mission-title">Cargando misión...</h2>
+        <p id="mission-text"></p>
+        <p class="hint"><strong>Pista:</strong> <span id="mission-hint"></span></p>
+        <div class="progress">
+          <span id="progress-text">Misión 0 / 0</span>
+        </div>
+      </section>
+
+      <section class="panel sql">
+        <h2>Consulta SQL</h2>
+
+        <textarea id="sql-input" spellcheck="false" placeholder="Escribe aquí tu consulta SQL..."></textarea>
+
+        <div class="buttons">
+          <button id="run-btn">RUN QUERY</button>
+          <button id="clear-btn">CLEAR</button>
+        </div>
+
+        <div class="output">
+          <h3>Resultados</h3>
+          <div id="result-area">Esperando consulta...</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Juego de investigación SQL. Solo se permiten consultas SELECT.</p>
+    </footer>
+
+  </div>
+
+  <script src="sqljs/sql-wasm.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

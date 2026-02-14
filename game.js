@@ -96,11 +96,28 @@ function updateMissionUI() {
     `Misión ${currentMission + 1} / ${missions.length}`;
 }
 
+function showMessage(text) {
+  const resultArea = document.getElementById("result-area");
+  resultArea.innerHTML = `<div style="padding:10px; opacity:0.9;">${text}</div>`;
+}
+
 function isSelectOnly(query) {
   const cleaned = query.trim().toUpperCase();
+
   if (!cleaned.startsWith("SELECT")) return false;
 
-  const forbidden = ["DROP", "DELETE", "UPDATE", "INSERT", "ALTER", "CREATE", "PRAGMA"];
+  const forbidden = [
+    "DROP",
+    "DELETE",
+    "UPDATE",
+    "INSERT",
+    "ALTER",
+    "CREATE",
+    "PRAGMA",
+    "ATTACH",
+    "DETACH"
+  ];
+
   return !forbidden.some(word => cleaned.includes(word));
 }
 
@@ -123,12 +140,12 @@ function runQuery(query) {
   const resultArea = document.getElementById("result-area");
 
   if (!query.trim()) {
-    resultArea.innerText = "Escribe una consulta primero.";
+    showMessage("Escribe una consulta primero.");
     return;
   }
 
   if (!isSelectOnly(query)) {
-    resultArea.innerText = "Solo se permiten consultas SELECT.";
+    showMessage("Solo se permiten consultas SELECT.");
     return;
   }
 
@@ -136,7 +153,7 @@ function runQuery(query) {
     const results = db.exec(query);
 
     if (results.length === 0) {
-      resultArea.innerText = "Consulta ejecutada, pero sin resultados.";
+      showMessage("Consulta ejecutada, pero sin resultados.");
       return;
     }
 
@@ -146,33 +163,89 @@ function runQuery(query) {
     resultArea.innerHTML = renderTable(columns, values);
 
     const mission = missions[currentMission];
+
     if (mission.validate(values)) {
       if (currentMission < missions.length - 1) {
         currentMission++;
         updateMissionUI();
-        alert("Misión completada. Nueva misión desbloqueada.");
+        showMessage("Misión completada. Nueva misión desbloqueada.");
       } else {
-        alert("Has completado todas las misiones.");
+        showMessage("Has completado todas las misiones. El caso ha terminado.");
       }
     }
 
   } catch (err) {
-    resultArea.innerText = "ERROR: " + err.message;
+    showMessage("ERROR: " + err.message);
   }
 }
 
-async function loadDatabase() {
-  const SQL = await initSqlJs({
-    locateFile: file => `sqljs/${file}`
+function toggleSchema() {
+  const panel = document.getElementById("schema-panel");
+  panel.classList.toggle("hidden");
+}
+
+function loadSchema() {
+  const schemaDiv = document.getElementById("schema-content");
+
+  const tables = db.exec(`
+    SELECT name FROM sqlite_master
+    WHERE type='table'
+    AND name NOT LIKE 'sqlite_%'
+    ORDER BY name;
+  `);
+
+  if (!tables.length) {
+    schemaDiv.innerText = "No se encontraron tablas.";
+    return;
+  }
+
+  let output = "";
+
+  tables[0].values.forEach(t => {
+    const tableName = t[0];
+
+    const cols = db.exec(`PRAGMA table_info(${tableName});`);
+    output += `<strong>${tableName}</strong><br>`;
+
+    cols[0].values.forEach(c => {
+      output += `- ${c[1]} (${c[2]})<br>`;
+    });
+
+    output += "<br>";
   });
 
-  const response = await fetch("poema_misterio.db");
-  const buffer = await response.arrayBuffer();
-  db = new SQL.Database(new Uint8Array(buffer));
+  schemaDiv.innerHTML = output;
+}
 
+function resetGame() {
+  currentMission = 0;
   updateMissionUI();
-  document.getElementById("result-area").innerText =
-    "Base de datos cargada. Escribe tu primera consulta SQL.";
+  document.getElementById("sql-input").value = "";
+  showMessage("Juego reiniciado. Escribe tu primera consulta.");
+}
+
+async function loadDatabase() {
+  try {
+    const SQL = await initSqlJs({
+      locateFile: file => `sqljs/${file}`
+    });
+
+    const response = await fetch("poema_misterio.db");
+
+    if (!response.ok) {
+      throw new Error("No se pudo cargar poema_misterio.db (HTTP " + response.status + ")");
+    }
+
+    const buffer = await response.arrayBuffer();
+    db = new SQL.Database(new Uint8Array(buffer));
+
+    updateMissionUI();
+    loadSchema();
+    showMessage("Base de datos cargada. Escribe tu primera consulta SQL.");
+
+  } catch (err) {
+    showMessage("ERROR AL CARGAR LA BASE DE DATOS: " + err.message);
+  }
 }
 
 document.getElementById("run-btn").addEventListener("click", () => {
@@ -182,6 +255,14 @@ document.getElementById("run-btn").addEventListener("click", () => {
 
 document.getElementById("clear-btn").addEventListener("click", () => {
   document.getElementById("sql-input").value = "";
+});
+
+document.getElementById("schema-btn").addEventListener("click", () => {
+  toggleSchema();
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  resetGame();
 });
 
 loadDatabase();

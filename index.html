@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -19,6 +20,7 @@
         <h2 id="mission-title">Cargando misión...</h2>
         <p id="mission-text"></p>
         <p class="hint"><strong>Pista:</strong> <span id="mission-hint"></span></p>
+
         <div class="progress">
           <span id="progress-text">Misión 0 / 0</span>
         </div>
@@ -32,6 +34,13 @@
         <div class="buttons">
           <button id="run-btn">RUN QUERY</button>
           <button id="clear-btn">CLEAR</button>
+          <button id="schema-btn">SCHEMA</button>
+          <button id="reset-btn">RESET GAME</button>
+        </div>
+
+        <div id="schema-panel" class="schema-panel hidden">
+          <h3>Esquema de la base de datos</h3>
+          <div id="schema-content"></div>
         </div>
 
         <div class="output">
